@@ -1,62 +1,23 @@
-yaml
-name: Build Anymore Kernel
-
-on:
-  workflow_dispatch:
-
+name: Build Kernel
+on: [workflow_dispatch]
 jobs:
   build:
-    name: Compile Kernel
     runs-on: ubuntu-22.04
-
     steps:
-      - name: Checkout Kernel Source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           depth: 1
-
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd wget
-
-      - name: Download Neutron Clang
-        run: |
-          mkdir -p clang
-          cd clang
-          bash <(curl -s "https://githubusercontent.com") -S
-
-      - name: Clone AnyKernel3
-        run: |
-          git clone --depth=1 https://github.com AnyKernel3
-
-      - name: Build Kernel
-        run: |
-          export PATH="$PWD/clang/bin:$PATH"
-          export ARCH=arm64
-          export SUBARCH=arm64
-          
-          make O=out ARCH=arm64 vendor/vayu_defconfig
-          make -j$(nproc --all) O=out \
-            ARCH=arm64 \
-            CC=clang \
-            CLANG_TRIPLE=aarch64-linux-gnu- \
-            CROSS_COMPILE=aarch64-linux-gnu- \
-            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
-            LLVM=1 \
-            LLVM_IAS=1
-
-      - name: Pack AnyKernel3 Zip
-        run: |
-          cp out/arch/arm64/boot/Image.gz AnyKernel3/ || cp out/arch/arm64/boot/Image AnyKernel3/
-          cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true
-          cp out/arch/arm64/boot/dtb.img AnyKernel3/ || true
-          rm -rf AnyKernel3/.git AnyKernel3/README.md
-          cd AnyKernel3
-          zip -r9 ../Anymore-Custom-vayu.zip *
-
-      - name: Upload Kernel Zip
-        uses: actions/upload-artifact@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd wget
+      - name: Get Clang
+        run: mkdir -p clang && cd clang && bash <(curl -s "https://githubusercontent.com") -S
+      - name: Get AnyKernel3
+        run: git clone --depth=1 https://github.com AnyKernel3
+      - name: Compile
+        run: export PATH="$PWD/clang/bin:$PATH" && make O=out ARCH=arm64 vendor/vayu_defconfig && make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
+      - name: Zip
+        run: cp out/arch/arm64/boot/Image.gz AnyKernel3/ || cp out/arch/arm64/boot/Image AnyKernel3/ && cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true && cp out/arch/arm64/boot/dtb.img AnyKernel3/ || true && rm -rf AnyKernel3/.git AnyKernel3/README.md && cd AnyKernel3 && zip -r9 ../Anymore-Custom-vayu.zip *
+      - uses: actions/upload-artifact@v4
         with:
           name: Anymore-Custom-vayu
           path: Anymore-Custom-vayu.zip
