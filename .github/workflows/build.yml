@@ -9,19 +9,13 @@ jobs:
         with:
           depth: 1
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd wget tar unzip
-      - name: Get Clang
-        run: |
-          mkdir -p clang && cd clang
-          wget -q "https://googlesource.com" -O clang.tar.gz
-          tar -xf clang.tar.gz && rm clang.tar.gz
+        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache clang lld llvm gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd wget unzip
       - name: Get AnyKernel3
         run: |
           wget -q "https://github.com" -O ak3.zip
           unzip -q ak3.zip && mv AnyKernel3-master AnyKernel3 && rm ak3.zip
       - name: Compile
         run: |
-          export PATH="$PWD/clang/bin:$PATH"
           make O=out ARCH=arm64 vendor/vayu_defconfig
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
       - name: Zip
