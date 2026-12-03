@@ -1,3 +1,4 @@
+
 name: Build Kernel
 on: [workflow_dispatch]
 jobs:
@@ -8,15 +9,30 @@ jobs:
         with:
           depth: 1
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd wget
+        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd wget tar unzip
       - name: Get Clang
-        run: mkdir -p clang && cd clang && bash <(curl -s "https://githubusercontent.com") -S
+        run: |
+          mkdir -p clang && cd clang
+          wget -q "https://googlesource.com" -O clang.tar.gz
+          tar -xf clang.tar.gz && rm clang.tar.gz
       - name: Get AnyKernel3
-        run: git clone --depth=1 https://github.com AnyKernel3
+        run: |
+          wget -q "https://github.com" -O ak3.zip
+          unzip -q ak3.zip && mv AnyKernel3-master AnyKernel3 && rm ak3.zip
       - name: Compile
-        run: export PATH="$PWD/clang/bin:$PATH" && make O=out ARCH=arm64 vendor/vayu_defconfig && make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
+        run: |
+          export PATH="$PWD/clang/bin:$PATH"
+          make O=out ARCH=arm64 vendor/vayu_defconfig
+          make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
       - name: Zip
-        run: cp out/arch/arm64/boot/Image.gz AnyKernel3/ || cp out/arch/arm64/boot/Image AnyKernel3/ && cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true && cp out/arch/arm64/boot/dtb.img AnyKernel3/ || true && rm -rf AnyKernel3/.git AnyKernel3/README.md && cd AnyKernel3 && zip -r9 ../Anymore-Custom-vayu.zip *
+        run: |
+          sed -i 's/device.name1=.*/device.name1=vayu/g' AnyKernel3/anykernel.sh
+          sed -i 's/device.name2=.*/device.name2=bhima/g' AnyKernel3/anykernel.sh
+          sed -i 's|block=.*|block=/dev/block/bootdevice/by-name/boot;|g' AnyKernel3/anykernel.sh
+          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ || cp out/arch/arm64/boot/Image.gz AnyKernel3/ || cp out/arch/arm64/boot/Image AnyKernel3/
+          cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true
+          rm -rf AnyKernel3/README.md
+          cd AnyKernel3 && zip -r9 ../Anymore-Custom-vayu.zip *
       - uses: actions/upload-artifact@v4
         with:
           name: Anymore-Custom-vayu
