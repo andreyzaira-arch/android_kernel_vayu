@@ -16,7 +16,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache clang lld llvm gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd
       - name: Compile
         run: |
-          make O=out ARCH=arm64 vendor/vayu_defconfig
+          make O=out ARCH=arm64 vayu_defconfig
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
       - name: Zip
         run: |
