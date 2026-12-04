@@ -17,7 +17,23 @@ jobs:
       - name: Compile
         run: |
           make O=out ARCH=arm64 vayu_defconfig
+          ./scripts/config --file out/.config \
+            --set-str LOCALVERSION "-Anymore-Custom" \
+            -d SWAP \
+            -d ZRAM \
+            -d HZ_100 \
+            -d HZ_250 \
+            -d HZ_1000 \
+            -e HZ_300 \
+            -d DEBUG_KERNEL \
+            -d PRINTK_TIME \
+            -d SCHED_DEBUG \
+            -d SCHEDSTATS \
+            -e TCP_CONG_BBR \
+            --set-str DEFAULT_TCP_CONG "bbr"
+          make O=out ARCH=arm64 olddefconfig
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
+
       - name: Zip
         run: |
           sed -i 's/device.name1=.*/device.name1=vayu/g' AnyKernel3/anykernel.sh
