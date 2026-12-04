@@ -17,7 +17,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache clang lld llvm gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi flex git libelf-dev libssl-dev python3 python-is-python3 zip zstd
       - name: Compile
         run: |
-          sed -i 's/policy->user_policy.max = policy->max;/if (cpu >= 4 \&\& policy->max > 2016000) policy->max = 2016000;\n\t\tpolicy->user_policy.max = policy->max;/g' drivers/cpufreq/cpufreq.c
+         sed -i 's/policy->user_policy.max = policy->max;/if (policy->cpu >= 4 \&\& policy->max > 2016000) policy->max = 2016000;\n\t\tpolicy->user_policy.max = policy->max;/g' drivers/cpufreq/cpufreq.c
+
           make O=out ARCH=arm64 vayu_defconfig
           ./scripts/config --file out/.config \
             --set-str LOCALVERSION "-Anymore-Custom" \
