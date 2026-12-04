@@ -967,12 +967,18 @@ static int sugov_init(struct cpufreq_policy *policy)
 		goto stop_kthread;
 	}
 
-	tunables->up_rate_limit_us =
-				cpufreq_policy_transition_delay_us(policy);
-	tunables->down_rate_limit_us =
-				cpufreq_policy_transition_delay_us(policy);
-	tunables->hispeed_load = DEFAULT_HISPEED_LOAD;
+		if (policy->cpu < 4) {
+		tunables->up_rate_limit_us = 500;
+		tunables->down_rate_limit_us = 15000;
+		tunables->pl = true;
+	} else {
+		tunables->up_rate_limit_us = 2500;
+		tunables->down_rate_limit_us = 1000;
+		tunables->pl = false;
+	}
+	tunables->hispeed_load = 90;
 	tunables->hispeed_freq = 0;
+
 
 	policy->governor_data = sg_policy;
 	sg_policy->tunables = tunables;
