@@ -336,7 +336,7 @@ static int cpu_boost_init(void)
 	input_boost_enabled = true;
 
 	
-	}
+	
 	cpufreq_register_notifier(&boost_adjust_nb, CPUFREQ_POLICY_NOTIFIER);
 
 	ret = input_register_handler(&cpuboost_input_handler);
