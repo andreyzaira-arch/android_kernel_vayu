@@ -1,4 +1,5 @@
 
+
 name: Build Kernel
 on: [workflow_dispatch]
 jobs:
@@ -32,15 +33,37 @@ jobs:
             -d SCHED_DEBUG \
             -d SCHEDSTATS \
             -e TCP_CONG_BBR \
-            --set-str DEFAULT_TCP_CONG "bbr"
+            --set-str DEFAULT_TCP_CONG "bbr" \
+            -e NET_SCH_FQ \
+            -e DEFAULT_FQ
           make O=out ARCH=arm64 olddefconfig
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1
-
       - name: Zip
         run: |
-          sed -i 's/device.name1=.*/device.name1=vayu/g' AnyKernel3/anykernel.sh
-          sed -i 's/device.name2=.*/device.name2=bhima/g' AnyKernel3/anykernel.sh
-          sed -i 's|block=.*|block=/dev/block/bootdevice/by-name/boot;|g' AnyKernel3/anykernel.sh
+          cat << 'EOF' > AnyKernel3/anykernel.sh
+          ### AnyKernel3 Ramdisk Mod Script
+          properties() { '
+          kernel.string=Anymore-Custom Kernel for Poco X3 Pro (vayu)
+          do.devicecheck=1
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          device.name1=vayu
+          device.name2=bhima
+          supported.versions=
+          supported.patchlevels=
+          '; }
+
+          block=/dev/block/bootdevice/by-name/boot;
+          is_slot_device=0;
+          ramdisk_compression=auto;
+
+          . tools/ak3-core.sh;
+
+          dump_boot;
+          write_boot;
+          EOF
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ || cp out/arch/arm64/boot/Image.gz AnyKernel3/ || cp out/arch/arm64/boot/Image AnyKernel3/
           cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true
           rm -rf AnyKernel3/.git AnyKernel3/README.md
