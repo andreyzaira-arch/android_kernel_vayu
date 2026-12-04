@@ -18,7 +18,6 @@ jobs:
       - name: Compile
         run: |
           sed -i 's/policy->user_policy.max = policy->max;/if (policy->cpu >= 4 \&\& policy->max > 2016000) policy->max = 2016000;\n\t\tpolicy->user_policy.max = policy->max;/g' drivers/cpufreq/cpufreq.c
-
           make O=out ARCH=arm64 vayu_defconfig
           ./scripts/config --file out/.config \
             --set-str LOCALVERSION "-Anymore-Custom" \
