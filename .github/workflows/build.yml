@@ -48,12 +48,12 @@ jobs:
       - name: Zip
         run: |
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
-          sed -i 's/is_slot_device=1/is_slot_device=0/g' AnyKernel3/anykernel.sh
-          sed -i 's/is_slot_device=auto/is_slot_device=0/g' AnyKernel3/anykernel.sh
-          sed -i 's|block=.*|block=/dev/block/bootdevice/by-name/boot;|g' AnyKernel3/anykernel.sh
+          sed -i 's/is_slot_device=1/is_slot_device=auto/g' AnyKernel3/anykernel.sh
+          sed -i 's/is_slot_device=0/is_slot_device=auto/g' AnyKernel3/anykernel.sh
+          sed -i 's|block=.*|block=boot;|g' AnyKernel3/anykernel.sh
           sed -i '/dump_boot;/,$d' AnyKernel3/anykernel.sh
-          echo "dump_boot;" >> AnyKernel3/anykernel.sh
-          echo "write_boot;" >> AnyKernel3/anykernel.sh
+          echo "split_boot;" >> AnyKernel3/anykernel.sh
+          echo "flash_boot;" >> AnyKernel3/anykernel.sh
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/ || cp out/arch/arm64/boot/Image.gz AnyKernel3/ || cp out/arch/arm64/boot/Image AnyKernel3/
           cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true
           rm -rf AnyKernel3/.git AnyKernel3/README.md
